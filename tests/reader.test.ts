@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bounceKind, isAutoReply, isUnsubscribe, moneyIn, regexReading, stripReply, verifyReading } from '../lib/reader';
+import { bounceKind, isAutoReply, isUnsubscribe, moneyIn, regexReading, senderVerified, stripReply, verifyReading } from '../lib/reader';
 import { pickMatch } from '../lib/tick';
 import { reading } from './helpers';
 
@@ -69,3 +69,15 @@ describe('matching', () => {
   it('reply to a manager email is never a creator reply', () => expect(pickMatch({ by_header: [h('<a>', { audience: 'manager' })], by_sender: [s('x', 'c', 'INV-001')] }, 'Re: ESCALATION [INV-001]', ['<a>']).invitation_id).toBe(null));
   it('unknown sender', () => { expect(pickMatch({ by_header: [], by_sender: [] }, 'Re: [INV-001]', [])).toMatchObject({ invitation_id: null, related: true }); expect(pickMatch({ by_header: [], by_sender: [] }, 'Your bank statement', []).related).toBe(false); });
 });
+
+it.each<[string, boolean, string]>([
+  ['dmarc pass', true, 'mx.google.com; dkim=pass header.i=@x.com header.s=a; spf=pass (google.com: ok) smtp.mailfrom=c@x.com; dmarc=pass (p=NONE) header.from=x.com'],
+  ['aligned dkim, no dmarc', true, 'mx.google.com; dkim=pass header.i=@x.com'], ['aligned spf, no dmarc', true, 'mx.google.com; spf=pass smtp.mailfrom=bounce@mail.x.com'],
+  ['no header', false, ''], ['another server', false, 'evil.com; dmarc=pass header.from=x.com'], ['dmarc none only', false, 'mx.google.com; dmarc=none header.from=x.com'],
+  ['dmarc fail beats an spf pass', false, 'mx.google.com; spf=pass smtp.mailfrom=c@x.com; dmarc=fail header.from=x.com'],
+  ['spf for another domain', false, 'mx.google.com; spf=pass smtp.mailfrom=a@evil.com'], ['dkim for another domain', false, 'mx.google.com; dkim=pass header.i=@evil.com'],
+  ['dmarc for another domain', false, 'mx.google.com; dmarc=pass header.from=evil.com'], ['lookalike suffix', false, 'mx.google.com; dkim=pass header.i=@evilx.com'], ['bare TLD', false, 'mx.google.com; dkim=pass header.i=@com'],
+  ['pass inside a comment', false, 'mx.google.com; spf=fail (x; dmarc=pass header.from=x.com) smtp.mailfrom=a@evil.com'],
+  ['pass inside a quoted local part', false, 'mx.google.com; spf=fail smtp.mailfrom="a; dmarc=pass header.from=x.com; b"@evil.com'],
+  ['unbalanced quoting', false, 'mx.google.com; spf=fail smtp.mailfrom="a; dmarc=pass header.from=x.com'],
+])('sender check: %s', (_, want, h) => expect(senderVerified(h ? { 'authentication-results': h } : {}, 'c@x.com')).toBe(want));

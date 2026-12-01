@@ -40,10 +40,27 @@ export function bounceKind(from: string, h: Record<string, string>, subject: str
   return 'bounce';
 }
 
-/** Gmail's verdict on the sender. No verdict at all counts as trusted only because Gmail always adds one. */
-export function senderForged(h: Record<string, string>): boolean {
-  const a = h['authentication-results'];
-  return a !== undefined && !/\bdmarc=pass\b/i.test(a) && (/\bdmarc=fail\b/i.test(a) || !/\b(spf|dkim)=pass\b/i.test(a));
+/**
+ * Did Gmail itself confirm that this mail came from the From domain? Anything else is untrusted for address-only matching.
+ * Comments and quoted strings go first because the sender controls their contents.
+ */
+export function senderVerified(h: Record<string, string>, from: string): boolean {
+  let a = (h['authentication-results'] ?? '').toLowerCase().replace(/"(?:\\.|[^"\\])*"/g, 'quoted');
+  for (let prev = ''; prev !== a;) { prev = a; a = a.replace(/\((?:\\.|[^()\\])*\)/g, ' '); }
+  if (/["()]/.test(a)) return false;
+  const [server, ...parts] = a.split(';').map((p) => p.trim());
+  const domain = from.toLowerCase().split('@')[1] ?? '';
+  if (server !== 'mx.google.com' || !domain) return false;
+  // the domain itself or its parent/child, as in DMARC relaxed alignment
+  const aligned = (d: string) => d === domain || (d.includes('.') && domain.endsWith(`.${d}`)) || d.endsWith(`.${domain}`);
+  const methods = parts.map((p) => p.split(/\s+/)).map(([m, ...props]) => ({ m, props }));
+  const prop = (x: { props: string[] }, k: string) => x.props.filter((p) => p.startsWith(`${k}=`)).map((p) => p.slice(k.length + 1));
+  const only = (v: string[]) => (v.length === 1 ? v[0].split('@').pop()! : '');
+  if (methods.some((x) => x.m === 'dmarc=fail')) return false;
+  return methods.some((x) =>
+    (x.m === 'dmarc=pass' && only(prop(x, 'header.from')) === domain) ||
+    (x.m === 'spf=pass' && aligned(only(prop(x, 'smtp.mailfrom')))) ||
+    (x.m === 'dkim=pass' && aligned(only([...prop(x, 'header.i'), ...prop(x, 'header.d')].slice(0, 1)))));
 }
 
 const UNSUB = [

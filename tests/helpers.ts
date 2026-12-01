@@ -67,7 +67,8 @@ export async function world() {
       const last = sent.filter((m) => m.to === from).at(-1);
       if (r) answers.set(text, reading({ evidence_quote: text, ...r }));
       now = new Date(now.getTime() + 1000);
-      inbox.push({ message_id: `<in-${++n}@x>`, from, subject: `Re: ${last?.subject ?? ''}`, text, raw: text, in_reply_to: last?.message_id ?? null, refs: last ? [last.message_id] : [], headers: {}, received_at: now, ...o });
+      inbox.push({ message_id: `<in-${++n}@x>`, from, subject: `Re: ${last?.subject ?? ''}`, text, raw: text, in_reply_to: last?.message_id ?? null, refs: last ? [last.message_id] : [], received_at: now, ...o,
+        headers: { 'authentication-results': `mx.google.com; spf=pass smtp.mailfrom=${from}; dmarc=pass (p=NONE) header.from=${from.split('@')[1]}`, ...o.headers } });
     },
   };
   const mailer: Mailer = {

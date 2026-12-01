@@ -2,7 +2,7 @@ import { config, env } from './config';
 import type { Db } from './db';
 import { SendError, type InMail, type Mailer } from './mail';
 import { AiUnavailable, type AiReader } from './ai';
-import { bounceKind, isAutoReply, isUnsubscribe, senderForged, regexReading, stripReply, verifyReading } from './reader';
+import { bounceKind, isAutoReply, isUnsubscribe, senderVerified, regexReading, stripReply, verifyReading } from './reader';
 import { assertFeeAllowed, decideReply, decideTimer, FeeNotAllowed, type Decision } from './rules';
 import { creatorEmail, escalationEmail, longDate, summaryEmail } from './templates';
 import { isTerminal, type Inbound, type Inv, type Reading } from './types';
@@ -49,7 +49,7 @@ export async function ingest(d: Deps, m: InMail): Promise<boolean> {
     : [...new Set([...m.refs, ...(m.in_reply_to ? [m.in_reply_to] : [])])];
   const c = await d.db.rpc<Candidates>('match_candidates', { p_ids: refIds, p_email: from, p_bare: bareEmail(from) });
   const match = bounce ? { ...pickMatch({ ...c, by_sender: [] }, '', refIds) }
-    : pickMatch(m.junk || senderForged(m.headers) ? { ...c, by_sender: [] } : c, m.subject, refIds);
+    : pickMatch(m.junk || !senderVerified(m.headers, from) ? { ...c, by_sender: [] } : c, m.subject, refIds);
   // the inbox may hold private mail: anything unrelated to a roster is never stored
   if (!match.related || (bounce && !c.by_header.length)) return false;
   const text = stripReply(m.text);
@@ -61,7 +61,7 @@ export async function ingest(d: Deps, m: InMail): Promise<boolean> {
     body_raw: m.text.slice(0, 20_000), body_text: text.slice(0, 8000), kind: bounce ?? (auto ? 'auto' : 'reply'),
     received_at: m.received_at.toISOString(), status, reason: match.reason } });
   // someone asking not to be emailed is honoured even when we cannot tell which invitation they mean
-  if (id && unsub && !m.junk && !senderForged(m.headers) && !match.invitation_id && match.reason && !match.reason.startsWith('A reply to an email we sent to the manager'))
+  if (id && unsub && !m.junk && senderVerified(m.headers, from) && !match.invitation_id && match.reason && !match.reason.startsWith('A reply to an email we sent to the manager'))
     await d.db.rpc('commit_step', { p: { dne: [from], inbound: { id, status: 'unmatched', reason: `${match.reason}. They asked not to be emailed, which was honoured` } }, p_now: d.now().toISOString() });
   return Boolean(id);
 }
