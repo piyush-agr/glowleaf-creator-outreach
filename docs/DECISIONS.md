@@ -18,3 +18,5 @@
 - **The escalation subject is `ESCALATION [INV-x]`.** The brief gives it exactly, although it also says every subject starts with the invite ID.
 - **Summary waits for the whole upload, and goes once per manager.** One upload is one campaign.
 - **AI model:** pending a check against the Gemini key.
+- **Database lives in the Mesa AI MRS Supabase organisation.** Requested during the build.
+- **The schema was first applied from this public repo at a pinned commit.** The Supabase CLI was not signed in.
