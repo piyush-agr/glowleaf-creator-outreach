@@ -24,3 +24,8 @@
 - **Mail from a forged sender or the Junk folder can only match by our Message-ID.** Sender addresses can be faked.
 - **A simulated unsubscribe closes only that demo invitation.** Anyone can press the button, so it must not block a real creator.
 - **The production URL is glowleaf-creator-outreach-nine.vercel.app.** The shorter name belongs to someone else.
+- **The sample roster button asks for an inbox and points all six creators at its +tags.** example.com addresses would bounce before anyone could reply.
+- **Component map data lives in `lib/component-map.ts`.** The page, the Mermaid diagram and the doc cannot drift apart.
+- **"Closed above standard" is shown next to the case's 1-in-4 baseline, labelled as a different measure.** Code never lets a deal close above max.
+- **The confetti and typed summary play when the summary appears while you watch.** On later visits the text types in without confetti.
+- **Declined stays grey in charts.** The brief fixes it; bars carry labels, a legend and a table so colour is never the only cue.
