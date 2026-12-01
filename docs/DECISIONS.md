@@ -32,3 +32,4 @@
 - **The owner replaced the light-only cream design with a dark moss backdrop.** Palette: café noir, kombu, moss, tan and bone; tables, lists and stats stay on light surfaces to read easily.
 - **The background is drawn in code, inspired by a reference.** No third-party artwork is copied into the public repo. It drifts slowly, stays still under reduced motion and ignores the mouse.
 - **Moss green is decoration only.** Cream text on it fails contrast.
+- **The backdrop now follows the pointer, at the owner's request.** The cloud leans toward it and parts around it; reduced motion keeps it still.
