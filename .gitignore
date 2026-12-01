@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules/
+.next/
+.vercel/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+supabase/.temp/

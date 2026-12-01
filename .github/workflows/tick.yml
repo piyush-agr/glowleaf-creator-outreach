@@ -1,0 +1,10 @@
+# Backup for the Supabase pg_cron minute tick.
+name: Backup tick
+on: { schedule: [{ cron: '*/10 * * * *' }], workflow_dispatch: {} }
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { URL: '${{ secrets.APP_BASE_URL }}', SECRET: '${{ secrets.TICK_SECRET }}' }
+        run: curl -fsS --max-time 70 -X POST "$URL/api/tick" -H "x-tick-secret: $SECRET" -o /dev/null
