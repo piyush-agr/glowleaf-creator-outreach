@@ -72,7 +72,7 @@ describe('matching', () => {
 
 it.each<[string, boolean, string]>([
   ['dmarc pass', true, 'mx.google.com; dkim=pass header.i=@x.com header.s=a; spf=pass (google.com: ok) smtp.mailfrom=c@x.com; dmarc=pass (p=NONE) header.from=x.com'],
-  ['aligned dkim, no dmarc', true, 'mx.google.com; dkim=pass header.i=@x.com'], ['aligned spf, no dmarc', true, 'mx.google.com; spf=pass smtp.mailfrom=bounce@mail.x.com'],
+  ['aligned dkim, no dmarc', true, 'mx.google.com; dkim=pass header.i=@x.com'], ['exact spf, no dmarc', true, 'mx.google.com; spf=pass smtp.mailfrom=bounce@x.com'], ['subdomain spf', false, 'mx.google.com; spf=pass smtp.mailfrom=bounce@mail.x.com'],
   ['no header', false, ''], ['another server', false, 'evil.com; dmarc=pass header.from=x.com'], ['dmarc none only', false, 'mx.google.com; dmarc=none header.from=x.com'],
   ['dmarc fail beats an spf pass', false, 'mx.google.com; spf=pass smtp.mailfrom=c@x.com; dmarc=fail header.from=x.com'],
   ['spf for another domain', false, 'mx.google.com; spf=pass smtp.mailfrom=a@evil.com'], ['dkim for another domain', false, 'mx.google.com; dkim=pass header.i=@evil.com'],
@@ -81,3 +81,7 @@ it.each<[string, boolean, string]>([
   ['pass inside a quoted local part', false, 'mx.google.com; spf=fail smtp.mailfrom="a; dmarc=pass header.from=x.com; b"@evil.com'],
   ['unbalanced quoting', false, 'mx.google.com; spf=fail smtp.mailfrom="a; dmarc=pass header.from=x.com'],
 ])('sender check: %s', (_, want, h) => expect(senderVerified(h ? { 'authentication-results': h } : {}, 'c@x.com')).toBe(want));
+it('a shared suffix proves nothing', () => {
+  for (const r of ['dkim=pass header.i=@co.in', 'spf=pass smtp.mailfrom=a@co.in', 'dkim=pass header.i=@sub.brand.co.in'])
+    expect(senderVerified({ 'authentication-results': `mx.google.com; ${r}` }, 'c@brand.co.in')).toBe(false);
+});

@@ -51,8 +51,8 @@ export function senderVerified(h: Record<string, string>, from: string): boolean
   const [server, ...parts] = a.split(';').map((p) => p.trim());
   const domain = from.toLowerCase().split('@')[1] ?? '';
   if (server !== 'mx.google.com' || !domain) return false;
-  // the domain itself or its parent/child, as in DMARC relaxed alignment
-  const aligned = (d: string) => d === domain || (d.includes('.') && domain.endsWith(`.${d}`)) || d.endsWith(`.${domain}`);
+  // exact only: a parent such as co.in is shared by unrelated owners
+  const aligned = (d: string) => d === domain;
   const methods = parts.map((p) => p.split(/\s+/)).map(([m, ...props]) => ({ m, props }));
   const prop = (x: { props: string[] }, k: string) => x.props.filter((p) => p.startsWith(`${k}=`)).map((p) => p.slice(k.length + 1));
   const only = (v: string[]) => (v.length === 1 ? v[0].split('@').pop()! : '');
