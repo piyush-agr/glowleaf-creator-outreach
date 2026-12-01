@@ -218,3 +218,26 @@ describe('outbox', () => {
   });
   it('rejects a wrong-shape roster in the workbook builder too', async () => expect((await upload(w.db, await book([], []), 'x.xlsx', false, w.now)).status).toBe(422));
 });
+
+describe('forged senders', () => {
+  const forged = { 'authentication-results': 'mx.google.com; spf=fail; dmarc=fail' };
+  it('cannot act on an invitation by address alone, or put anyone on the do-not-email list', async () => {
+    const id = await one();
+    w.reply('c1@example.com', 'Yes', YES, { in_reply_to: null, refs: [], subject: '[INV-001]', headers: forged });
+    w.reply('c1@example.com', 'unsubscribe', null, { in_reply_to: null, refs: [], subject: '[INV-001]', headers: forged });
+    await w.tick();
+    expect((await w.inv(id)).state).toBe('invited');
+    const r = await w.up([creator(1)], [invite(1)]); expect((await w.inv(r.id)).state).toBe('queued');
+  });
+  it('junk mail matches only by our Message-ID', async () => {
+    const id = await one();
+    w.reply('c1@example.com', 'Yes', YES, { in_reply_to: null, refs: [], junk: true }); await w.tick(); expect((await w.inv(id)).state).toBe('invited');
+    w.reply('c1@example.com', 'Yes ok', YES, { junk: true }); await w.tick(); expect((await w.inv(id)).state).toBe('confirmed');
+  });
+  it('a simulated unsubscribe never blocks the real creator elsewhere', async () => {
+    const d = await w.up([creator(1)], [invite(1)], true); await w.tick();
+    await replyAsCreator(w.db, await w.view(d.id), (await w.inv(d.id)).id, 'unsubscribe', w.now); await w.tick();
+    expect((await w.inv(d.id)).state).toBe('declined'); expect(w.to('c1@example.com')).toHaveLength(1);
+    const r = await w.up([creator(1)], [invite(1)]); expect((await w.inv(r.id)).state).toBe('queued');
+  });
+});

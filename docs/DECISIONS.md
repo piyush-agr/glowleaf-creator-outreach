@@ -20,3 +20,7 @@
 - **AI model:** pending a check against the Gemini key.
 - **Database lives in the Mesa AI MRS Supabase organisation.** Requested during the build.
 - **The schema was first applied from this public repo at a pinned commit.** The Supabase CLI was not signed in.
+- **No login and public uploads are kept.** The brief requires them. Limits: 120 uploads an hour per IP, 100 invitations a file and 450 emails a day.
+- **Mail from a forged sender or the Junk folder can only match by our Message-ID.** Sender addresses can be faked.
+- **A simulated unsubscribe closes only that demo invitation.** Anyone can press the button, so it must not block a real creator.
+- **The production URL is glowleaf-creator-outreach-nine.vercel.app.** The shorter name belongs to someone else.

@@ -6,7 +6,7 @@ import { config, env } from './config';
 export type OutMail = { to: string; subject: string; body_text: string; body_html: string; message_id: string; in_reply_to: string | null; refs: string | null };
 export type InMail = {
   message_id: string; from: string; subject: string; text: string; raw: string; in_reply_to: string | null; refs: string[];
-  headers: Record<string, string>; received_at: Date;
+  headers: Record<string, string>; received_at: Date; junk?: boolean;
 };
 /** never: definitely not accepted, safe to retry. rejected: refused for good. unknown: may have gone, so check Sent before retrying. */
 export class SendError extends Error {
@@ -74,10 +74,11 @@ export function gmailMailer(): Mailer {
             if (!msg || !msg.source) continue;
             const p = await simpleParser(msg.source);
             const headers: Record<string, string> = {};
-            for (const l of p.headerLines) headers[l.key] = l.line.slice(l.line.indexOf(':') + 1).replace(/\s+/g, ' ').trim();
+            // first wins: Gmail adds its own verdict on top, so a forged one below cannot replace it
+            for (const l of p.headerLines) headers[l.key] ??= l.line.slice(l.line.indexOf(':') + 1).replace(/\s+/g, ' ').trim();
             const body = p.text ?? '';
             out.push({ message_id: p.messageId ?? ids.get(uid)!, from: (p.from?.value[0]?.address ?? '').toLowerCase(), subject: p.subject ?? '', text: body,
-              raw: msg.source.toString('utf8').slice(0, 60_000), in_reply_to: p.inReplyTo ?? null, refs: p.references ? [p.references].flat() : [], headers,
+              raw: msg.source.toString('utf8').slice(0, 60_000), junk: path !== 'INBOX', in_reply_to: p.inReplyTo ?? null, refs: p.references ? [p.references].flat() : [], headers,
               received_at: new Date(msg.internalDate ?? p.date ?? Date.now()) });
           }
         } finally { lock.release(); }

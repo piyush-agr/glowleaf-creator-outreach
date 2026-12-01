@@ -40,6 +40,12 @@ export function bounceKind(from: string, h: Record<string, string>, subject: str
   return 'bounce';
 }
 
+/** Gmail's verdict on the sender. No verdict at all counts as trusted only because Gmail always adds one. */
+export function senderForged(h: Record<string, string>): boolean {
+  const a = h['authentication-results'];
+  return a !== undefined && !/\bdmarc=pass\b/i.test(a) && (/\bdmarc=fail\b/i.test(a) || !/\b(spf|dkim)=pass\b/i.test(a));
+}
+
 const UNSUB = [
   /\bunsubscribe\b/i, /\bopt(ing)?[ -]?(me )?out\b/i,
   /\b(stop|quit|cease)\s+(e-?mailing|mailing|contacting|messaging|writing to|sending (me )?(any )?(more )?(e-?mails?|mails?|messages))\b/i,

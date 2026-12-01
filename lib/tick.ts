@@ -2,7 +2,7 @@ import { config, env } from './config';
 import type { Db } from './db';
 import { SendError, type InMail, type Mailer } from './mail';
 import { AiUnavailable, type AiReader } from './ai';
-import { bounceKind, isAutoReply, isUnsubscribe, regexReading, stripReply, verifyReading } from './reader';
+import { bounceKind, isAutoReply, isUnsubscribe, senderForged, regexReading, stripReply, verifyReading } from './reader';
 import { assertFeeAllowed, decideReply, decideTimer, FeeNotAllowed, type Decision } from './rules';
 import { creatorEmail, escalationEmail, longDate, summaryEmail } from './templates';
 import { isTerminal, type Inbound, type Inv, type Reading } from './types';
@@ -48,7 +48,8 @@ export async function ingest(d: Deps, m: InMail): Promise<boolean> {
     ? [...new Set(m.raw.match(/<gl-[0-9a-f-]{36}@glowleaf-outreach\.app>/g) ?? [])]
     : [...new Set([...m.refs, ...(m.in_reply_to ? [m.in_reply_to] : [])])];
   const c = await d.db.rpc<Candidates>('match_candidates', { p_ids: refIds, p_email: from, p_bare: bareEmail(from) });
-  const match = bounce ? { ...pickMatch({ ...c, by_sender: [] }, '', refIds) } : pickMatch(c, m.subject, refIds);
+  const match = bounce ? { ...pickMatch({ ...c, by_sender: [] }, '', refIds) }
+    : pickMatch(m.junk || senderForged(m.headers) ? { ...c, by_sender: [] } : c, m.subject, refIds);
   // the inbox may hold private mail: anything unrelated to a roster is never stored
   if (!match.related || (bounce && !c.by_header.length)) return false;
   const text = stripReply(m.text);
@@ -60,7 +61,7 @@ export async function ingest(d: Deps, m: InMail): Promise<boolean> {
     body_raw: m.text.slice(0, 20_000), body_text: text.slice(0, 8000), kind: bounce ?? (auto ? 'auto' : 'reply'),
     received_at: m.received_at.toISOString(), status, reason: match.reason } });
   // someone asking not to be emailed is honoured even when we cannot tell which invitation they mean
-  if (id && unsub && !match.invitation_id && match.reason && !match.reason.startsWith('A reply to an email we sent to the manager'))
+  if (id && unsub && !m.junk && !senderForged(m.headers) && !match.invitation_id && match.reason && !match.reason.startsWith('A reply to an email we sent to the manager'))
     await d.db.rpc('commit_step', { p: { dne: [from], inbound: { id, status: 'unmatched', reason: `${match.reason}. They asked not to be emailed, which was honoured` } }, p_now: d.now().toISOString() });
   return Boolean(id);
 }
@@ -90,7 +91,7 @@ async function processOne(d: Deps, m: Inbound): Promise<void> {
     const inv = await d.db.rpc<Inv>('get_invitation', { p_id: m.invitation_id });
     const common = { invitation_id: inv.id, expected_version: inv.version };
     const isUnsub = m.kind === 'reply' && isUnsubscribe(m.body_text);
-    const dne = [...new Set([inv.creator_email, ...(m.simulated ? [] : [m.from_email])])];
+    const dne = m.simulated ? [] : [...new Set([inv.creator_email, m.from_email])];
 
     if (m.kind === 'delay' || m.kind === 'auto') {
       const what = m.kind === 'auto' ? 'Automatic reply ignored, timers keep running' : 'Delivery is delayed, still waiting';
@@ -133,8 +134,10 @@ async function processOne(d: Deps, m: Inbound): Promise<void> {
     try {
       dec = decideReply(inv, reading);
       const emails = buildEmails(inv, dec, reading, m.body_text, m.message_id);
-      const ok = await step(d, { ...common, patch: dec.unsubscribe ? {} : patchFor(d, inv, dec), emails, inbound: { id: m.id, status: 'processed', reason: null },
-        classification: { source, reading: { ...reading, checks }, rule: dec.rule }, event: dec.unsubscribe ? null : { type: 'decision', text: dec.event }, ...(dec.unsubscribe ? { dne } : {}) });
+      // a simulated unsubscribe closes this invitation only: anyone can press that button
+      const listed = dec.unsubscribe && !m.simulated;
+      const ok = await step(d, { ...common, patch: listed ? {} : patchFor(d, inv, dec), emails, inbound: { id: m.id, status: 'processed', reason: null },
+        classification: { source, reading: { ...reading, checks }, rule: dec.rule }, event: listed ? null : { type: 'decision', text: dec.event }, ...(listed ? { dne } : {}) });
       if (ok) return;
     } catch (e) {
       if (!(e instanceof FeeNotAllowed)) throw e;

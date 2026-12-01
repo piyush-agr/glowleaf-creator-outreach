@@ -10,7 +10,7 @@ export const OPTIONS = options;
 const yes = (v: unknown) => /^(1|true|yes|on)$/i.test(String(v ?? ''));
 
 export async function POST(req: Request) {
-  const ip = (req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim();
+  const ip = (req.headers.get('x-vercel-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'local').split(',')[0].trim();
   try {
     const ok = await db.rpc<boolean>('hit_rate_limit', { p_key: ipKey(ip), p_limit: config.uploadsPerHour, p_window_secs: 3600, p_now: new Date().toISOString() });
     if (!ok) return fail(429, `The limit is ${config.uploadsPerHour} uploads an hour. Try again later.`);
