@@ -17,7 +17,7 @@
 - **If the inbox cannot be read, only the hard close fires.** A reply may be waiting unseen.
 - **The escalation subject is `ESCALATION [INV-x]`.** The brief gives it exactly, although it also says every subject starts with the invite ID.
 - **Summary waits for the whole upload, and goes once per manager.** One upload is one campaign.
-- **AI model:** pending a check against the Gemini key.
+- **AI model: `gemini-3.5-flash-lite`.** It read 17 of 17 answered sample replies correctly in about 1.3 s each. The free tier allows roughly 15 a minute, and a tick sends at most 12. 2.5 Flash-Lite is closed to new keys and 3.1 Flash-Lite was overloaded.
 - **Database lives in the Mesa AI MRS Supabase organisation.** Requested during the build.
 - **The schema was first applied from this public repo at a pinned commit.** The Supabase CLI was not signed in.
 - **No login and public uploads are kept.** The brief requires them. Limits: 120 uploads an hour per IP, 100 invitations a file and 450 emails a day.
