@@ -71,3 +71,14 @@ Supabase `pg_cron` calls `POST /api/tick` every minute using the URL and secret 
 - The AI free tier allows only a few requests a minute. Failed reads retry, then a cautious backup reader decides.
 - A new email (not a reply) from a sender Gmail cannot verify is left unmatched.
 - The inbox is read for the last two days, spam included. Unrelated mail is never stored.
+
+## Live verification (1 December 2026, production)
+
+| Check | Result |
+|---|---|
+| Opens with no login | Every page and `/api/health` returned 200 |
+| Sample roster in demo mode, six outcomes | Settled in under 3 minutes with simulated replies; exact summary emailed; `ESCALATION [INV-005]` sent; no duplicate emails |
+| Broken roster | 422 with both errors; only the manager was emailed |
+| Layout | Checked at 390×844 and 1440×900; campaign and home pages for sideways overflow at 1280×720 |
+| Repo | Public, `main` deployed by Vercel, secret scan clean |
+| Real emailed reply read over IMAP | **Not yet tested**: needs a second mail account |
