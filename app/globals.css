@@ -21,7 +21,8 @@ h1, h2, h3 { font-family: var(--font-title); letter-spacing: -0.01em; }
 em.soft { font-style: italic; font-variation-settings: "SOFT" 100; color: var(--color-lime); }
 
 /* glass: only ever placed over the backdrop or a colour block */
-.glass { position: relative; border-radius: var(--radius-card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--color-cream);
+@layer components { .glass { position: relative; } }  /* layered, so `absolute` or `fixed` on an element still wins */
+.glass { border-radius: var(--radius-card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--color-cream);
   background: linear-gradient(135deg, rgb(229 215 196 / .18), rgb(229 215 196 / .04) 40%, transparent 65%), rgb(32 39 20 / .62); }
 .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(140deg, rgb(229 215 196 / .6), rgb(136 144 99 / .35) 55%, rgb(136 144 99 / .15));
