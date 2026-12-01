@@ -61,12 +61,10 @@ export function Home() {
 
   return (
     <div className="space-y-12">
-      <section className="on-dark relative overflow-hidden rounded-3xl bg-forest p-4 text-cream sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute -left-16 top-10 h-72 w-56 rotate-[30deg] rounded-[100%_0_100%_0] bg-sage/25 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -right-10 -bottom-16 h-72 w-72 rounded-[0_100%_0_100%] bg-gold/20 blur-2xl" />
+      <section className="on-dark relative py-6 text-cream sm:py-14">
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <h1 className="!font-display text-4xl leading-[1.1] sm:text-6xl">Lock every creator deal in <em className="soft !font-title">one upload</em></h1>
+            <h1 className="!font-display text-5xl leading-[1.04] sm:text-7xl">Lock every creator deal in <em className="soft !font-title">one upload</em></h1>
             <p className="mt-5 max-w-lg text-lg text-cream/90">Upload the roster. Glowleaf invites each creator, negotiates inside your limits and writes to you once, with everyone accounted for.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a className="btn btn-ghost" href="/glowleaf-template.xlsx" download><Download size={17} aria-hidden />Download template</a>
@@ -92,7 +90,7 @@ export function Home() {
                 <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="flex flex-col items-center gap-4">
                   <UploadCloud size={48} aria-hidden className="text-gold" />
                   <p className="text-xl font-semibold">{drag ? 'Drop it here' : 'Drag your roster here'}</p>
-                  <button className="btn btn-primary !bg-cream !text-forest" onClick={() => input.current?.click()}><span className="btn-icon"><Upload size={16} aria-hidden /></span>Choose a file</button>
+                  <button className="btn btn-primary" onClick={() => input.current?.click()}><span className="btn-icon"><Upload size={16} aria-hidden /></span>Choose a file</button>
                   <p className="text-sm text-cream/80">.xlsx or .xlsm, up to 2 MB and 100 invitations{demo ? '. Demo timers are on.' : ''}</p>
                 </motion.div>
               )}
@@ -118,13 +116,13 @@ export function Home() {
       </section>
 
       <AnimatePresence>{sample && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-forest/45 p-4" onClick={() => setSample(false)} onKeyDown={(e) => e.key === 'Escape' && setSample(false)}>
-          <motion.div role="dialog" aria-modal="true" aria-labelledby="sample-title" initial={{ y: 20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 20 }} onClick={(e) => e.stopPropagation()} className="glass w-full max-w-lg !bg-paper/90 p-6">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/55 p-4" onClick={() => setSample(false)} onKeyDown={(e) => e.key === 'Escape' && setSample(false)}>
+          <motion.div role="dialog" aria-modal="true" aria-labelledby="sample-title" initial={{ y: 20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 20 }} onClick={(e) => e.stopPropagation()} className="glass paper w-full max-w-lg !bg-paper/95 p-6">
             <div className="flex items-start justify-between gap-3"><h2 id="sample-title" className="text-2xl">Try the sample roster</h2><button aria-label="Close" className="rounded-full p-2 hover:bg-sage" onClick={() => setSample(false)}><X size={18} /></button></div>
             <p className="mt-2 text-muted">Six creators, in demo mode. Every email is real and goes to tagged versions of the inbox you enter, so use one you own.</p>
             <form className="mt-4 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); runSample(); }}>
               <label className="text-sm font-semibold" htmlFor="inbox">Your email address</label>
-              <input id="inbox" autoFocus required type="email" value={inbox} onChange={(e) => setInbox(e.target.value)} placeholder="you@gmail.com" className="rounded-xl border border-[#2F4A3C] bg-white px-4 py-3" />
+              <input id="inbox" autoFocus required type="email" value={inbox} onChange={(e) => setInbox(e.target.value)} placeholder="you@gmail.com" className="rounded-xl border border-forest bg-white px-4 py-3" />
               <button className="btn btn-primary self-start" type="submit"><span className="btn-icon"><Sparkles size={16} aria-hidden /></span>Start the sample</button>
             </form>
             <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold text-link">What to reply as each creator</summary><ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">{SCRIPT.map((s) => <li key={s}>{s}</li>)}</ol></details>

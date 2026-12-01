@@ -25,7 +25,7 @@ export default function Page() {
   const rows = all.filter((m) => (!kind || m.kind === kind) && (!status || m.status === status) && (!q || `${m.subject} ${m.to_email ?? m.from_email}`.toLowerCase().includes(q.toLowerCase())));
   const current = rows.find((m) => m.id === pick) ?? rows[0];
   const capped = health && health.sent_24h !== null && health.sent_24h >= health.daily_cap;
-  const select = 'rounded-full border border-line bg-paper px-3 py-2 text-sm';
+  const select = 'paper rounded-full border border-line bg-paper px-3 py-2 text-sm';
 
   return (
     <div className="space-y-5">
@@ -33,7 +33,7 @@ export default function Page() {
       {error && <Trouble message={error.message} retry={reload} />}
       {capped && <div role="status" className="rounded-xl border border-[#E9C77B] bg-[#FBEBCF] px-4 py-3 text-[#7A4300]">The daily limit of {health.daily_cap} emails is reached. {health.queued} are waiting in the queue and go out as the limit frees up.</div>}
       <div className="flex flex-wrap items-center gap-2">
-        {(['sent', 'inbox'] as const).map((b) => <button key={b} aria-pressed={box === b} onClick={() => { setBox(b); setKind(''); setStatus(''); setPick(null); }} className={`btn !min-h-10 ${box === b ? 'bg-forest text-cream' : 'btn-ghost'}`}>{b === 'sent' ? <Send size={15} aria-hidden /> : <Inbox size={15} aria-hidden />}{b === 'sent' ? 'Sent' : 'Inbox'} ({data?.[b].length ?? 0})</button>)}
+        {(['sent', 'inbox'] as const).map((b) => <button key={b} aria-pressed={box === b} onClick={() => { setBox(b); setKind(''); setStatus(''); setPick(null); }} className={`btn !min-h-10 ${box === b ? 'bg-cream text-forest' : 'btn-ghost'}`}>{b === 'sent' ? <Send size={15} aria-hidden /> : <Inbox size={15} aria-hidden />}{b === 'sent' ? 'Sent' : 'Inbox'} ({data?.[b].length ?? 0})</button>)}
         <select aria-label="Filter by kind" className={select} value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All kinds</option>{[...new Set(all.map((m) => m.kind))].map((k) => <option key={k} value={k}>{KIND[k] ?? k}</option>)}</select>
         <select aria-label="Filter by status" className={select} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{[...new Set(all.map((m) => m.status))].map((k) => <option key={k} value={k}>{k}</option>)}</select>
         <input aria-label="Search mail" placeholder="Search subject or address" className={`${select} min-w-[14rem] flex-1`} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -41,7 +41,7 @@ export default function Page() {
       {!data ? !error && <Skeleton rows={6} /> : !rows.length ? <Empty title={box === 'sent' ? 'No emails yet' : 'Nothing unmatched or late'}>{box === 'sent' ? <Link className="link" href="/">Upload a roster to start sending</Link> : 'Replies that fit an open invitation show on the campaign page.'}</Empty> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <ul className="table-wrap max-h-[65vh] divide-y divide-line !overflow-y-auto">{rows.map((m) => (
-            <motion.li layout="position" key={m.id} initial={{ opacity: 0, backgroundColor: '#DCE9DF' }} animate={{ opacity: 1, backgroundColor: 'rgba(220,233,223,0)' }} transition={{ duration: 0.9 }}>
+            <motion.li layout="position" key={m.id} initial={{ opacity: 0, backgroundColor: '#DDDDBB' }} animate={{ opacity: 1, backgroundColor: 'rgba(221,221,187,0)' }} transition={{ duration: 0.9 }}>
               <button onClick={() => setPick(m.id)} aria-current={current?.id === m.id} className={`block w-full px-4 py-3 text-left hover:bg-cream ${current?.id === m.id ? 'bg-sage' : ''}`}>
                 <span className="flex justify-between gap-2 text-xs text-muted"><span className="truncate">{box === 'sent' ? `To ${m.to_email}` : `From ${m.from_email}`}</span><span className="whitespace-nowrap">{dateIST(m.sent_at ?? m.received_at ?? m.created_at!)}</span></span>
                 <span className="block truncate text-sm font-semibold">{m.subject}</span>

@@ -35,12 +35,12 @@ export function Grid() {
           <Fragment key={id}>
             <div className="border-b border-line p-3"><b className="text-sm">{name}</b><p className="text-xs text-muted">{role}</p></div>
             {STAGES.map((s) => <div key={s} className={`flex flex-col justify-center gap-3 border-b border-l border-line px-5 py-4 ${s === 'AI' ? 'bg-sage/30' : ''}`}>
-              {BOXES.filter((b) => b.actor === id && b.stage === s).map((b) => <div key={b.id} data-box={b.id} className={`relative z-10 rounded-lg border p-2 text-xs leading-snug ${b.gate ? 'border-2 border-[#7A4300] bg-[#FBEBCF] font-semibold text-[#7A4300]' : b.stage === 'AI' ? 'border-forest bg-forest text-cream' : 'border-[#2F4A3C] bg-white'}`}>{b.text}</div>)}
+              {BOXES.filter((b) => b.actor === id && b.stage === s).map((b) => <div key={b.id} data-box={b.id} className={`relative z-10 rounded-lg border p-2 text-xs leading-snug ${b.gate ? 'border-2 border-[#7A4300] bg-[#FBEBCF] font-semibold text-[#7A4300]' : b.stage === 'AI' ? 'border-forest bg-forest text-cream' : 'border-forest bg-white'}`}>{b.text}</div>)}
             </div>)}
           </Fragment>
         ))}
-        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1A5A3E" /></marker></defs>
-          {paths.map((d, i) => <motion.path key={i} d={d} fill="none" stroke="#1A5A3E" strokeWidth={1.5} strokeOpacity={0.75} markerEnd="url(#arrow)" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: i * 0.08, duration: 0.5 }} />)}</svg>
+        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#46551F" /></marker></defs>
+          {paths.map((d, i) => <motion.path key={i} d={d} fill="none" stroke="#46551F" strokeWidth={1.5} strokeOpacity={0.75} markerEnd="url(#arrow)" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: i * 0.08, duration: 0.5 }} />)}</svg>
       </div>
     </div>
   );
@@ -53,7 +53,7 @@ export function Diagram() {
     (async () => {
       try {
         const m = (await import('mermaid')).default;
-        m.initialize({ startOnLoad: false, theme: 'base', themeVariables: { primaryColor: '#DCE9DF', primaryBorderColor: '#2F4A3C', primaryTextColor: '#1C2420', lineColor: '#1A5A3E', clusterBkg: '#FAF8F3', clusterBorder: '#E4DDD0', fontSize: '13px' } });
+        m.initialize({ startOnLoad: false, theme: 'base', themeVariables: { primaryColor: '#DDDDBB', primaryBorderColor: '#354024', primaryTextColor: '#2A220F', lineColor: '#46551F', clusterBkg: '#F4EEE3', clusterBorder: '#D5C4A8', fontSize: '13px' } });
         const { svg } = await m.render('component-map-svg', mermaidSource());
         if (ref.current) ref.current.innerHTML = svg;
       } catch { setFailed(true); }

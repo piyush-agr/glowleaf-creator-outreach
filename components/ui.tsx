@@ -51,7 +51,7 @@ export function StatusChip({ state, layoutId }: { state: string; layoutId?: stri
   const s = STATES[state] ?? { label: state, style: 'bg-[#FBE4E2] text-[#8A1F1F]', Icon: AlertTriangle };
   return (
     <motion.span layout layoutId={layoutId} transition={{ duration: 0.25, ease: EASE }}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${s.style || 'border border-[#2F4A3C] bg-white text-[#2F4A3C]'}`}>
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${s.style || 'border border-forest bg-white text-forest'}`}>
       {s.Icon ? (
         <motion.span key={state} initial={state === 'escalated' ? { rotate: 0 } : { scale: 0.4 }} animate={state === 'escalated' ? { rotate: [0, -22, 18, -10, 0] } : { scale: 1 }} transition={{ duration: 0.8 }} className="inline-flex"><s.Icon size={13} aria-hidden /></motion.span>
       ) : <span className="inline-flex gap-0.5" aria-hidden><i className="dot" /><i className="dot" /><i className="dot" /></span>}
@@ -91,7 +91,7 @@ export const Empty = ({ title, children }: { title: string; children?: ReactNode
   <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center"><h3 className="text-xl">{title}</h3><div className="max-w-md text-muted">{children}</div></div>
 );
 export const Block = ({ tone, title, children, aside }: { tone: 'forest' | 'teal' | 'pine' | 'moss'; title: ReactNode; children?: ReactNode; aside?: ReactNode }) => (
-  <header className={`on-dark relative overflow-hidden rounded-3xl p-3 text-cream ${{ forest: 'bg-forest', teal: 'bg-teal', pine: 'bg-pine', moss: 'bg-moss' }[tone]}`}>
+  <header className={`on-dark relative overflow-hidden rounded-3xl p-3 text-cream backdrop-blur-md ${{ forest: 'bg-forest/55', teal: 'bg-teal/60', pine: 'bg-pine/55', moss: 'bg-moss/35' }[tone]}`}>
     <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-[60%_0_60%_0] bg-white/10 blur-xl" aria-hidden />
     <div className="glass-dark flex flex-wrap items-center justify-between gap-5 p-5 sm:p-7">
       <div className="min-w-0 basis-full md:basis-0 md:grow"><h1 className="text-3xl sm:text-4xl">{title}</h1><div className="mt-2 text-cream/90">{children}</div></div>

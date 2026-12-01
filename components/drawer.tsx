@@ -72,10 +72,10 @@ export function Drawer({ c, inv, close, reload }: { c: CampaignView; inv: Inv; c
 
   return (
     <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div className="absolute inset-0 bg-teal/35" onClick={close} initial={{ backdropFilter: 'blur(0px)' }} animate={{ backdropFilter: 'blur(5px)' }} />
+      <motion.div className="absolute inset-0 bg-black/50" onClick={close} initial={{ backdropFilter: 'blur(0px)' }} animate={{ backdropFilter: 'blur(5px)' }} />
       <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Conversation for ${inv.invite_id}`}
         initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-        className="glass absolute inset-y-0 right-0 flex w-full max-w-xl flex-col !rounded-none !bg-cream/85 sm:!rounded-l-3xl">
+        className="glass paper absolute inset-y-0 right-0 flex w-full max-w-xl flex-col !rounded-none !bg-cream/95 sm:!rounded-l-3xl">
         <header className="flex items-start justify-between gap-3 border-b border-line p-4">
           <div className="min-w-0"><p className="font-mono text-sm font-semibold text-link">{inv.invite_id}</p><h2 className="text-2xl">{inv.creator_name}</h2><p className="break-all text-sm text-muted">{inv.creator_email}</p>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm"><StatusChip state={inv.state} /><span>Standard {inr(inv.standard_fee)} · max {inr(inv.max_fee)}</span></p></div>
@@ -106,8 +106,8 @@ export function Drawer({ c, inv, close, reload }: { c: CampaignView; inv: Inv; c
           <form className="border-t border-line p-4" onSubmit={(e) => { e.preventDefault(); reply(); }}>
             <label htmlFor="sim" className="text-sm font-semibold">Reply as creator <span className="rounded-full bg-[#E3EEF8] px-2 py-0.5 text-xs text-[#1E4A73]">simulated</span></label>
             {done && <p className="text-xs text-muted">This invitation is settled, so a reply will be logged as late.</p>}
-            <div className="mt-2 flex flex-wrap gap-1.5">{['Yes, happy to do it', `Could you do ${inv.max_fee}?`, `My rate is ${inv.max_fee * 2}`, 'Yes, if I get exclusivity', 'Hmm, not sure yet', 'No thanks'].map((s) => <button type="button" key={s} onClick={() => setText(s)} className="rounded-full border border-[#2F4A3C] bg-white px-3 py-1 text-xs font-semibold">{s}</button>)}</div>
-            <div className="mt-2 flex gap-2"><textarea id="sim" value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} placeholder="Type what the creator would say" className="flex-1 rounded-xl border border-[#2F4A3C] bg-white p-2 text-sm" />
+            <div className="mt-2 flex flex-wrap gap-1.5">{['Yes, happy to do it', `Could you do ${inv.max_fee}?`, `My rate is ${inv.max_fee * 2}`, 'Yes, if I get exclusivity', 'Hmm, not sure yet', 'No thanks'].map((s) => <button type="button" key={s} onClick={() => setText(s)} className="rounded-full border border-forest bg-white px-3 py-1 text-xs font-semibold">{s}</button>)}</div>
+            <div className="mt-2 flex gap-2"><textarea id="sim" value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} placeholder="Type what the creator would say" className="flex-1 rounded-xl border border-forest bg-white p-2 text-sm" />
               <button className="btn btn-primary self-end" disabled={!text.trim() || sending}><span className="btn-icon"><Send size={15} aria-hidden /></span>Send</button></div>
           </form>
         )}

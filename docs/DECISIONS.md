@@ -29,3 +29,6 @@
 - **"Closed above standard" is shown next to the case's 1-in-4 baseline, labelled as a different measure.** Code never lets a deal close above max.
 - **The confetti and typed summary play when the summary appears while you watch.** On later visits the text types in without confetti.
 - **Declined stays grey in charts.** The brief fixes it; bars carry labels, a legend and a table so colour is never the only cue.
+- **The owner replaced the light-only cream design with a dark moss backdrop.** Palette: café noir, kombu, moss, tan and bone; tables, lists and stats stay on light surfaces to read easily.
+- **The background is drawn in code, inspired by a reference.** No third-party artwork is copied into the public repo. It drifts slowly, stays still under reduced motion and ignores the mouse.
+- **Moss green is decoration only.** Cream text on it fails contrast.

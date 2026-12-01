@@ -29,7 +29,7 @@ function Ring({ c, now }: { c: CampaignView; now: number }) {
     <div className="flex items-center gap-4">
       <div className="relative h-28 w-28">
         <svg viewBox="0 0 100 100" className="-rotate-90" aria-hidden><circle cx="50" cy="50" r="43" fill="none" stroke="rgb(255 255 255 / .18)" strokeWidth="7" />
-          <motion.circle cx="50" cy="50" r="43" fill="none" stroke="#E9C77B" strokeWidth="7" strokeLinecap="round" initial={{ pathLength: 1 }} animate={{ pathLength: settled ? 1 : left }} transition={{ duration: 0.9, ease: 'linear' }} /></svg>
+          <motion.circle cx="50" cy="50" r="43" fill="none" stroke="#CBD88C" strokeWidth="7" strokeLinecap="round" initial={{ pathLength: 1 }} animate={{ pathLength: settled ? 1 : left }} transition={{ duration: 0.9, ease: 'linear' }} /></svg>
         <div className="absolute inset-0 grid place-items-center text-center">{settled ? <Check size={30} className="text-gold" aria-hidden /> : <span className="font-display text-xl tabular-nums">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>}</div>
       </div>
       <div><p className="text-sm text-cream/80">{settled ? 'All settled' : 'Summary due'}</p><p className="font-display text-3xl">{timeIST(settled && c.settled_at ? c.settled_at : c.hard_close_at!)}</p><p className="text-sm text-cream/80">{settled ? rel(c.settled_at!, now) : rel(c.hard_close_at!, now)}</p></div>
@@ -41,7 +41,7 @@ function Confetti() {
   const still = useReducedMotion();
   if (still) return null;
   return <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0">{Array.from({ length: 28 }, (_, i) => (
-    <motion.span key={i} className="absolute" style={{ left: `${(i * 37) % 100}%`, color: ['#123B2A', '#7FA98C', '#E9C77B'][i % 3] }}
+    <motion.span key={i} className="absolute" style={{ left: `${(i * 37) % 100}%`, color: ['#CBD88C', '#889063', '#CFBB99'][i % 3] }}
       initial={{ y: -30, rotate: 0, opacity: 1 }} animate={{ y: 380 + ((i * 53) % 260), rotate: (i % 2 ? 1 : -1) * 300, x: ((i % 5) - 2) * 40, opacity: 0 }} transition={{ duration: 1.2 + (i % 4) * 0.15, delay: (i % 7) * 0.05, ease: 'easeOut' }}><Leaf size={16 + (i % 3) * 5} /></motion.span>
   ))}</div>;
 }
@@ -68,7 +68,7 @@ function SummaryPanel({ c, burst }: { c: CampaignView; burst: boolean }) {
             <div><h2 className="text-xl">{m.subject}</h2><p className="text-sm text-cream/80">{m.status === 'sent' ? `Sent ${timeIST(m.sent_at!)}` : m.status} to {m.to_email}</p></div>
             <button className="btn btn-ghost" onClick={() => navigator.clipboard.writeText(m.body_text).then(() => toast('Summary copied'))}><Copy size={15} aria-hidden />Copy</button>
           </div>
-          <pre className="mt-4 overflow-x-auto whitespace-pre font-mono text-sm leading-7 text-gold" aria-label={m.body_text}>{m.body_text.slice(0, n)}</pre>
+          <pre className="mt-4 overflow-x-auto whitespace-pre font-mono text-sm leading-7 text-lime" aria-label={m.body_text}>{m.body_text.slice(0, n)}</pre>
         </div>
       ))}
     </motion.section>
@@ -147,7 +147,7 @@ export function Workspace({ id }: { id: string }) {
       {waiting.some((o) => /limit|5\.4\.5|Invalid login/i.test(o.error ?? '')) && <div role="status" className="rounded-xl border border-[#E9C77B] bg-[#FBEBCF] px-4 py-3 text-[#7A4300]">Gmail is holding some emails back. They stay queued and go out automatically.</div>}
       <SummaryPanel c={c} burst={burst} />
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" className="flex gap-1 rounded-full border border-line bg-paper p-1">{(['board', 'escalations'] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`relative rounded-full px-4 py-2 text-sm font-semibold ${tab === t ? 'text-cream' : ''}`}>{tab === t && <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-forest" />}<span className="relative flex items-center gap-1.5">{t === 'board' ? 'Board' : <><Flag size={14} aria-hidden />Escalations ({esc})</>}</span></button>)}</div>
+        <div role="tablist" className="paper flex gap-1 rounded-full border border-line bg-paper p-1">{(['board', 'escalations'] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`relative rounded-full px-4 py-2 text-sm font-semibold ${tab === t ? 'text-cream' : ''}`}>{tab === t && <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-forest" />}<span className="relative flex items-center gap-1.5">{t === 'board' ? 'Board' : <><Flag size={14} aria-hidden />Escalations ({esc})</>}</span></button>)}</div>
         <span className="ml-auto flex gap-2"><a className="btn btn-ghost !min-h-9" href={`/api/campaigns/${c.id}/export?format=xlsx`}><Download size={15} aria-hidden />xlsx</a><a className="btn btn-ghost !min-h-9" href={`/api/campaigns/${c.id}/export?format=csv`}><Download size={15} aria-hidden />csv</a></span>
       </div>
       {tab === 'escalations' ? <Escalations c={c} openInv={setOpen} /> : (
@@ -156,7 +156,7 @@ export function Workspace({ id }: { id: string }) {
             <tbody>{c.invitations.map((i, n) => {
               const next = nextAction(i, now);
               return (
-                <motion.tr key={`${i.id}-${flash[i.id] ?? 0}`} initial={flash[i.id] ? { backgroundColor: '#DCE9DF' } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(220,233,223,0)' }} transition={flash[i.id] ? { duration: 1.2 } : { delay: Math.min(n, 15) * 0.04 }} className="cursor-pointer hover:!bg-cream" onClick={() => setOpen(i.id)}>
+                <motion.tr key={`${i.id}-${flash[i.id] ?? 0}`} initial={flash[i.id] ? { backgroundColor: '#DDDDBB' } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(221,221,187,0)' }} transition={flash[i.id] ? { duration: 1.2 } : { delay: Math.min(n, 15) * 0.04 }} className="cursor-pointer hover:!bg-cream" onClick={() => setOpen(i.id)}>
                   <td><button className="font-mono font-semibold text-link underline underline-offset-4" onClick={(e) => { e.stopPropagation(); setOpen(i.id); }} aria-label={`Open ${i.invite_id}, ${i.creator_name}`}>{i.invite_id}</button></td>
                   <td><span className="font-semibold">{i.creator_name}</span><br /><span className="text-muted">{i.niche}</span></td>
                   <td className="whitespace-nowrap tabular-nums">{inr(i.offered_fee)} → {i.agreed_fee != null ? <b className="text-[#3A5A00]"><Roll value={i.agreed_fee} from={i.standard_fee} format={inr} /></b> : '–'}</td>
